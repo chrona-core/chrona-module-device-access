@@ -103,7 +103,9 @@ on('activated', async () => {
   const moduleId = chrona.dependencies.web;
   if (!moduleId) throw new Error('Device Access requires the Web application');
   await chrona.call({ moduleId, tool: 'page-set' }, {
-    id: 'main', title: 'Device Access', layout: 'document', tools: ['status', 'configure'],
+    id: 'main', title: 'Device Access', description: 'Connect a device and manage which capabilities it can access.',
+    localizations: { 'zh-CN': { title: '设备访问', description: '连接设备并管理可访问的功能。' } },
+    layout: 'document', tools: ['status', 'configure'],
     javascript: await Bun.file(join(chrona.paths.module, 'dist', 'page.js')).text(),
   });
   return {};
