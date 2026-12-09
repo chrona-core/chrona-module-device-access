@@ -1,0 +1,11 @@
+{
+  "name": "device-access",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build.ts"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17"
+  }
+}

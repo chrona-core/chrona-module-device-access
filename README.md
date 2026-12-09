@@ -1,0 +1,29 @@
+# Chrona Device Access
+
+Set a Chrona Web password, then open **Apps → Device Access** and select an access method. Use **Turn off access** before switching to another method. Enable access again after restarting Device Access.
+
+- **Tailscale Serve** offers an HTTPS link to devices permitted by the tailnet policy. It requires MagicDNS and HTTPS in the Tailscale admin console.
+- **Tailscale Funnel** offers a public HTTPS link. Anyone can reach the Chrona sign-in page. Enable Funnel for the Chrona node in the tailnet policy and confirm publication in Device Access.
+- **Cloudflare Tunnel + Access** allows selected identities to use an ordinary browser. Cloudflare Access authenticates visitors before the local connector forwards requests to Chrona, where they also sign in with the Chrona Web password.
+
+On Linux x86-64, the bundled tsnet helper enrolls a separate `chrona-<host>` node. Select **Connect Tailscale** and complete its browser authorization. The device identity stays in the private module data directory. Other platforms use the host Tailscale CLI and its existing account for the two Tailscale modes.
+
+## Cloudflare setup
+
+Cloudflare Tunnel + Access uses the bundled Linux x86-64 helper. In Cloudflare Zero Trust, create a self-hosted Access application for the entire public hostname with an Allow policy for the intended users. Create a named Tunnel for that hostname and run its `cloudflared` connector on the Chrona host. Set its service to `http://127.0.0.1:18786` or another free loopback port. Preserve the public hostname in the forwarded HTTP Host header.
+
+In Device Access, enter the public hostname, the Access team domain, the application's AUD, and the same loopback port. Enable the link and test with a browser signed into an allowed Cloudflare identity. Device Access checks for the Cloudflare login redirect. Its local listener validates each Access assertion's signature, issuer, audience and expiry before forwarding it to Web. Keep the named Tunnel's connector credentials in Cloudflare's connector configuration.
+
+This module adapts the status, login and Funnel flow from [9Router](https://github.com/decolua/9router/tree/1f3117cd4102fa576654301a7d7f7b207361492b/src/lib/tunnel/tailscale); see `LICENSE-9ROUTER`.
+
+## Build and package
+
+Use the Author workspace SDK or the sibling `chrona-module-web` SDK. `bun run build` selects the current host's target. To select one explicitly, run one of these commands:
+
+- `bun run build --target linux-x64` builds the page and the executable tsnet helper with Go 1.26.3 or later. Build this target on a POSIX host.
+- `bun run build --target windows-x64` builds the page. Windows uses the installed Tailscale CLI for Serve and Funnel.
+- `bun run build --target tailscale-cli` builds the same page-only package for other CLI hosts.
+
+Build the target before packaging a source checkout. Each build writes `chrona-material.json` with the selected source files, artifact SHA-256 digests and executable modes. Package exactly those files. If the workspace has outputs from a previous build for another target, the current record selects the files for this target.
+
+Run `bun test build.bun.test.ts device-access.bun.test.ts` to check the Windows material and Device Access behavior. Run `CGO_ENABLED=0 go test ./...` from `tsnet/` to check the helper.
