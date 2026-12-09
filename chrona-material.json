@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "source": [
+    "LICENSE-9ROUTER",
+    "README.md",
+    "docs/behavior-spec.md",
+    "index.ts",
+    "module.json",
+    "package.json",
+    "bun.lock",
+    "build.ts",
+    "build.bun.test.ts",
+    "src/App.tsx",
+    "tailscale.ts",
+    "device-access.bun.test.ts",
+    "tsnet/main.go",
+    "tsnet/access.go",
+    "tsnet/access_test.go",
+    "tsnet/main_test.go",
+    "tsnet/go.mod",
+    "tsnet/go.sum"
+  ],
+  "artifacts": [
+    {
+      "path": "dist/page.js",
+      "executable": false,
+      "sha256": "4ffd920b94cdbc5676cbd5fca44d7fbb3442ceb50c8a1395d617fb92399e244c"
+    },
+    {
+      "path": "dist/chrona-tsnet-linux-x64",
+      "executable": true,
+      "sha256": "f0ac536910a62ddcbe1ea45d0e0f36629e05c1f8a27e5fc18dc020d211f378bc"
+    }
+  ],
+  "build": {
+    "commands": [
+      "bun run build --target linux-x64"
+    ],
+    "toolchain": "Bun 1.4.4; go version go1.26.7 linux/amd64",
+    "target": "linux-x64"
+  }
+}
