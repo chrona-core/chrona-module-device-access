@@ -1,8 +1,8 @@
-name: Device Access Linux attachment
+name: Device Access Linux npm package
 
 on:
   push:
-    tags: ['device-access-*']
+    tags: ['tsnet-v*']
 
 permissions:
   contents: read
@@ -15,8 +15,6 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -28,23 +26,9 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: '1.4.4'
-      - name: Build and verify the committed attachment
+      - name: Build and verify the versioned Linux helper
         run: |
-          test "$GITHUB_REF_NAME" = "device-access-$(git rev-parse HEAD)"
-          bun build-helper.ts
-          bun -e '
-            const path = "dist/chrona-tsnet-linux-x64";
-            const record = await Bun.file("chrona-material.json").json();
-            const asset = record.artifacts.find(artifact => artifact.path === path);
-            const actual = new Bun.CryptoHasher("sha256").update(await Bun.file(path).bytes()).digest("hex");
-            if (record.build.target !== "linux-x64" || !asset?.executable || asset.sha256 !== actual) {
-              throw new Error("Linux attachment differs from the source material record");
-            }'
-          test -x dist/chrona-tsnet-linux-x64
-      - name: Publish the attachment for the verified source tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" dist/chrona-tsnet-linux-x64 \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Device Access $GITHUB_SHA" \
-            --notes-file CHANGELOG.md
+          test "$GITHUB_REF_NAME" = "tsnet-v$(bun -p 'require("./package.json").optionalDependencies["@chrona-org/tsnet-linux-x64"]')"
+          (cd tsnet && CGO_ENABLED=0 go test ./...)
+          bun run pack:helper
+          npm publish ./dist/chrona-org-tsnet-linux-x64-*.tgz --access public --ignore-scripts --dry-run

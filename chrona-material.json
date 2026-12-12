@@ -2,6 +2,7 @@
   "schema": 1,
   "source": [
     "CHANGELOG.md",
+    "LICENSE",
     "LICENSE-9ROUTER",
     "README.md",
     "access-settings.ts",
@@ -13,6 +14,7 @@
     "bun.lock",
     "build.ts",
     "build-helper.ts",
+    "pack-helper.ts",
     "build.bun.test.ts",
     "install-release.ts",
     "install-release.bun.test.ts",
@@ -36,7 +38,7 @@
     {
       "path": "dist/chrona-tsnet-linux-x64",
       "executable": true,
-      "sha256": "f0ac536910a62ddcbe1ea45d0e0f36629e05c1f8a27e5fc18dc020d211f378bc"
+      "sha256": "047aa00b51967b23401ab677b2f181f6786bb10e53708b7504c4f237e1c62c09"
     }
   ],
   "build": {

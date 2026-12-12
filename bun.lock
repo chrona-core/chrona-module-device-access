@@ -10,9 +10,14 @@
         "react": "19.2.0",
         "typescript": "5.9.3",
       },
+      "optionalDependencies": {
+        "@chrona-org/tsnet-linux-x64": "0.1.0",
+      },
     },
   },
   "packages": {
+    "@chrona-org/tsnet-linux-x64": ["@chrona-org/tsnet-linux-x64@0.1.0", "", { "os": "linux", "cpu": "x64" }, "sha512-jRclk7vS/pT2s1bzoW+pCgYQ6Q4LLU4GYfrs+B39CU6bXoHnVZ7omyWfn2+QKooDCRc0Kjd8GhahnqmM4JxRIA=="],
+
     "@types/bun": ["@types/bun@1.3.14", "", { "dependencies": { "bun-types": "1.3.14" } }, "sha512-h1hFqFVcvAvD9j9K7ZW7vd82aSA+rTdznZa+5bwvCwqSB1jmmfLcbIWhOLx1/+boy/xmjgCs/OMUL8hRJSmnPw=="],
 
     "@types/node": ["@types/node@26.6.12", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg=="],
