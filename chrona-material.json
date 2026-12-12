@@ -14,7 +14,6 @@
     "bun.lock",
     "build.ts",
     "build-helper.ts",
-    "pack-helper.ts",
     "build.bun.test.ts",
     "install-release.ts",
     "install-release.bun.test.ts",

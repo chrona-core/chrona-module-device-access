@@ -25,7 +25,7 @@ jobs:
           bun-version: '1.4.4'
       - name: Check release version
         run: |
-          version=$(jq -er '.optionalDependencies["@chrona-org/tsnet-linux-x64"]' package.json)
+          version=$(jq -er '.version' tsnet/release.json)
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             test "$GITHUB_REF_NAME" = "tsnet-v$version"
           fi
@@ -41,6 +41,6 @@ jobs:
         working-directory: tsnet
       - run: bun run pack:helper
       - run: bun test ./install-release.bun.test.ts
-      - run: npm publish "$archive" --tag "$dist_tag" --ignore-scripts --access public --dry-run
+      - run: npm pack "$archive" --ignore-scripts --dry-run
       - if: github.event_name == 'push' && github.ref_type == 'tag'
         run: npm publish "$archive" --tag "$dist_tag" --ignore-scripts --access public

@@ -23,7 +23,7 @@ if (target === 'linux-x64' && process.platform === 'win32') {
 
 const source = [
   'CHANGELOG.md', 'LICENSE', 'LICENSE-9ROUTER', 'README.md', 'access-settings.ts', 'docs/behavior-spec.md', 'index.ts', 'meta.json', 'module.json', 'package.json',
-  'bun.lock', 'build.ts', 'build-helper.ts', 'pack-helper.ts', 'build.bun.test.ts', 'install-release.ts', 'install-release.bun.test.ts',
+  'bun.lock', 'build.ts', 'build-helper.ts', 'build.bun.test.ts', 'install-release.ts', 'install-release.bun.test.ts',
   'src/App.tsx', 'tailscale.ts', 'device-access.bun.test.ts',
   'tsnet/main.go', 'tsnet/access.go', 'tsnet/access_test.go', 'tsnet/main_test.go', 'tsnet/go.mod', 'tsnet/go.sum', 'tsconfig.json',
 ];
