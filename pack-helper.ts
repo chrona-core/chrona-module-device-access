@@ -28,6 +28,7 @@ for (const line of [...new Set(modules.trim().split('\n'))].filter(Boolean).sort
 }
 await Bun.write(join(output, 'THIRD-PARTY-NOTICES.txt'), notices.join('\n\n'));
 await Bun.write(join(output, 'package.json'), JSON.stringify({ name, version, license: 'MIT',
+  repository: { type: 'git', url: 'git+https://github.com/chrona-core/chrona-module-device-access.git' },
   description: 'Linux x64 tsnet helper for Chrona Device Access', os: ['linux'], cpu: ['x64'],
   files: ['chrona-tsnet', 'THIRD-PARTY-NOTICES.txt'], publishConfig: { access: 'public' },
 }, null, 2) + '\n');
