@@ -26,7 +26,7 @@ Use the Web SDK supplied by Author or the selected Web release. `bun run build` 
 
 Build the target before packaging or exporting a source checkout. Each build writes `chrona-material.json` with the selected source files, artifact SHA-256 digests and executable modes. Package exactly those files. An exported workspace can edit `tsnet/` or the page and run the build again.
 
-For Linux releases use the official Go 1.26.7 toolchain and Bun 1.4.4. Build with `bun build-helper.ts`, review the digest and update `tsnet/release.json` for a new helper. Run `bun run pack:helper` and push `tsnet-v<version>` to publish. Manual workflow runs only verify the build. After publication pin the package in `optionalDependencies`, refresh `bun.lock`, then run `bun run build --target linux-x64 --release`. Commit the page and material record. Application-only updates reuse the locked binary.
+For Linux releases use the official Go 1.26.7 toolchain and Bun 1.4.4. Build with `bun build-helper.ts`, review the digest and update `tsnet/release.json` for a new helper. Run `bun run pack:helper` and push `tsnet-v<version>` to publish. Manual workflow runs only verify the build. After publication pin the package in `optionalDependencies`, copy the verified SHA-256 into `chrona-material.json`, run `bun install --ignore-scripts`, then `bun run build --target linux-x64 --release` without Go. Commit the page and material record. Application-only updates reuse the locked binary.
 
 Linux x64 requires the locked npm package. `bun install-release.ts` verifies its SHA-256 against the committed material before installing the executable. Other platforms use the host Tailscale CLI.
 

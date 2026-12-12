@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { buildChronaPage } from '@chrona/web-ui/build-page';
 import { buildLinuxHelper, linuxHelper } from './build-helper';
 import manifest from './module.json';
+import { installRelease } from './install-release';
+import { optionalDependencies } from './package.json';
 
 const root = import.meta.dir;
 const args = process.argv.slice(2);
@@ -34,7 +36,10 @@ let toolchain = `Bun ${Bun.version}`;
 const { javascript } = await buildChronaPage({ entry: join(root, 'src', 'App.tsx'), module: manifest.name });
 await mkdir(join(root, 'dist'), { recursive: true });
 if (target === 'linux-x64') {
-  toolchain += `; ${await buildLinuxHelper(root)}`;
+  if (release) {
+    await installRelease(root, true);
+    toolchain += `; @chrona-org/tsnet-linux-x64@${optionalDependencies['@chrona-org/tsnet-linux-x64']}`;
+  } else toolchain += `; ${await buildLinuxHelper(root)}`;
   artifacts.push({ path: linuxHelper, executable: true });
 }
 await Bun.write(join(root, page), javascript);

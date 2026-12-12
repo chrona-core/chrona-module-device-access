@@ -37,14 +37,14 @@
     {
       "path": "dist/chrona-tsnet-linux-x64",
       "executable": true,
-      "sha256": "047aa00b51967b23401ab677b2f181f6786bb10e53708b7504c4f237e1c62c09"
+      "sha256": "f0ac536910a62ddcbe1ea45d0e0f36629e05c1f8a27e5fc18dc020d211f378bc"
     }
   ],
   "build": {
     "commands": [
       "bun install-release.ts"
     ],
-    "toolchain": "Bun 1.4.4; go version go1.26.7 linux/amd64",
+    "toolchain": "Bun 1.4.4; @chrona-org/tsnet-linux-x64@0.1.1",
     "target": "linux-x64"
   }
 }
