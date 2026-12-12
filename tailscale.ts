@@ -1,6 +1,7 @@
 // Adapted from 9Router's Tailscale status, login and Funnel workflow (MIT).
 // See LICENSE-9ROUTER and README.md for attribution.
 const funnelPorts = [443, 8443, 10000];
+const cloudflareFailure = 'Cloudflare Access could not start. Check the saved settings and the local connector.';
 
 export function findAuthorizationLink(output: string) {
   return output.match(/https:\/\/login\.tailscale\.com\/[a-zA-Z0-9/?=&_%.-]+/)?.[0];
@@ -82,26 +83,27 @@ export function createDeviceAccess(host: TailscaleHost) {
     failure = undefined;
     loginTask = login;
     listenerReady = false;
+    const cloudflare = args[0] === 'cloudflare';
     const pending = host.start(args, chunk => {
       output = (output + chunk).slice(-8192);
       listenerReady ||= /^DEVICE_ACCESS_READY$/m.test(output);
-      if (mode() !== 'cloudflare') link = findAuthorizationLink(output) ?? link;
+      if (!cloudflare) link = findAuthorizationLink(output) ?? link;
     });
     task = pending;
     void pending.exited.catch(error => {
-      console.error(JSON.stringify({ component: 'device-access', event: 'tailscale_failed', error: String(error) }));
+      console.error(JSON.stringify({ component: 'device-access', event: 'access_process_failed', error: cloudflare ? cloudflareFailure : String(error) }));
     }).then(async () => {
       if (task !== pending) return;
       try {
         await cleanup();
         if (!login || /^DEVICE_ACCESS_ERROR:/m.test(output) || !await identity()) {
           const helperError = host.embedded && output.match(/^DEVICE_ACCESS_ERROR: ([^\r\n]+)/m)?.[1];
-          failure = helperError || (/permission|access denied|operator|administrator|sudo/i.test(output)
+          failure = cloudflare ? cloudflareFailure : helperError || (/permission|access denied|operator|administrator|sudo/i.test(output)
             ? 'The Chrona account cannot configure Tailscale. Set up Tailscale for this account on the host, then try again.'
             : 'Tailscale stopped the operation. Check that Tailscale is running and your account can enable Funnel.');
         }
       } catch (error) {
-        failure = error instanceof Error ? error.message : String(error);
+        failure = cloudflare ? cloudflareFailure : error instanceof Error ? error.message : String(error);
         console.error(JSON.stringify({ component: 'device-access', event: 'cleanup_failed', error: failure }));
       } finally {
         if (task === pending) {
@@ -184,12 +186,13 @@ export function createDeviceAccess(host: TailscaleHost) {
       watch(args, false);
     } catch (error) {
       origin = undefined;
-      failure = error instanceof Error ? error.message : String(error);
+      failure = mode() === 'cloudflare' ? cloudflareFailure : error instanceof Error ? error.message : String(error);
       await cleanup();
     } finally { busy = false; }
   }
   return {
     status, change,
+    hasConnection: () => !!task || busy || webOpen,
     resetMode() {
       if (task || busy || webOpen) throw new Error('Turn off the current connection before changing access mode');
       failure = undefined;

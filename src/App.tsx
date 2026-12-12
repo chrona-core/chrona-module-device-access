@@ -4,10 +4,10 @@ import {
   SettingRow, SettingsForm, Stack, StatusBanner, defineChronaPage, useConfirmation,
   useLocale, useModuleMutation, useModuleQuery, useToast,
 } from '@chrona/web-ui';
-import type { createDeviceAccess, TailscaleHost } from '../tailscale';
+import { credentialName, parseCloudflare, type Mode } from '../access-settings';
+import type { createDeviceAccess } from '../tailscale';
 
-type Mode = ReturnType<NonNullable<TailscaleHost['mode']>>;
-type View = Awaited<ReturnType<ReturnType<typeof createDeviceAccess>['status']>> & { mode?: Mode };
+type View = Awaited<ReturnType<ReturnType<typeof createDeviceAccess>['status']>> & { mode?: Mode; cloudflareConfigured?: boolean };
 type Action = 'select' | 'login' | 'enable' | 'disable';
 
 const methods = [
@@ -55,6 +55,9 @@ export default defineChronaPage(function DeviceAccess() {
   const toast = useToast();
   const fieldPrefix = useId();
   const [access, setAccess] = useState({ hostname: '', team: '', audience: '', port: '18786' });
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const status = useModuleQuery<View>('status');
   const { data: view, refetch } = status;
   const change = useModuleMutation('configure', { onSettled: () => refetch() });
@@ -63,8 +66,9 @@ export default defineChronaPage(function DeviceAccess() {
   const link = view?.link;
   const active = view?.active;
   const retryLogin = view?.retryLogin;
-  const busy = change.isPending || status.isFetching || phase === 'starting';
-  const error = change.error?.message ?? status.error?.message ?? (phase === 'error' ? view?.message : undefined);
+  const busy = saving || change.isPending || status.isFetching || phase === 'starting';
+  const updatingCloudflare = editing || !view?.cloudflareConfigured;
+  const error = saveError || (change.error?.message ?? status.error?.message ?? (phase === 'error' ? view?.message : undefined));
   const canEnable = phase === 'ready' || phase === 'error' && !active && !retryLogin;
   const awaiting = phase === 'starting' || phase === 'authorize';
 
@@ -76,10 +80,36 @@ export default defineChronaPage(function DeviceAccess() {
     return () => window.clearInterval(timer);
   }, [awaiting, refetch]);
 
-  function configure(action: Action, selected = mode) {
-    change.mutate({ action, mode: selected,
-      ...(action === 'enable' && selected === 'cloudflare' ? { ...access, port: Number(access.port) } : {}),
-    });
+  function configure(action: Action) {
+    setSaveError('');
+    change.mutate({ action });
+  }
+
+  async function saveAccess(selected: Mode, action: 'select' | 'enable') {
+    setSaveError('');
+    setSaving(true);
+    try {
+      const value: Record<string, string> = { mode: selected };
+      if (action === 'enable') {
+        const { hostname, ...fields } = access;
+        try { Object.assign(value, parseCloudflare({ ...fields, origin: `https://${hostname}` })); }
+        catch {
+          setSaveError(t('请输入有效的 Cloudflare 主机名、团队域名、AUD 和端口。', 'Enter a valid Cloudflare hostname, team domain, AUD, and port.'));
+          return;
+        }
+      }
+      const response = await fetch(`/api/web/secrets/${credentialName}`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ value }),
+      });
+      if (!response.ok) throw new Error('Credential save failed');
+      if (action === 'enable') {
+        setAccess({ hostname: '', team: '', audience: '', port: '18786' });
+        setEditing(false);
+      }
+      configure(action);
+    } catch {
+      setSaveError(t('无法保存设备访问设置，请重试。', 'Could not save Device Access settings. Try again.'));
+    } finally { setSaving(false); }
   }
 
   async function publish() {
@@ -146,13 +176,13 @@ export default defineChronaPage(function DeviceAccess() {
     {view && <SectionPanel title={t('访问方式', 'Access method')}>
       <Stack>{methods.map(([id, label, cn, en]) => <ActionOption key={id}
         label={label} description={t(cn, en)} selected={mode === id} disabled={busy || active}
-        onClick={() => { if (mode !== id) configure('select', id); }} />)}</Stack>
+        onClick={() => { if (mode !== id) void saveAccess(id, 'select'); }} />)}</Stack>
     </SectionPanel>}
     {canEnable && (mode === 'cloudflare'
       ? <SectionPanel title={t('Cloudflare Access 配置', 'Cloudflare Access configuration')}
-        description={t(`在 Cloudflare 中为公开主机名启用 Access，并将命名 Tunnel 指向 http://127.0.0.1:${access.port || '18786'}。在 Chrona 主机上运行连接器。`,
-          `Require Cloudflare Access for the public hostname and point your named Tunnel to http://127.0.0.1:${access.port || '18786'}. Run the connector on the Chrona host.`)}>
-        <SettingsForm dirty={false} onSave={() => { if (!busy) configure('enable'); }}>
+        description={updatingCloudflare ? t('为公开主机名启用 Cloudflare Access，并将命名 Tunnel 指向 Chrona 主机的回环端口。',
+          'Require Cloudflare Access for the public hostname and point the named Tunnel to the loopback port on the Chrona host.') : undefined}>
+        {updatingCloudflare ? <SettingsForm dirty={false} onSave={() => { if (!busy) void saveAccess('cloudflare', 'enable'); }}>
           {fields.map(([key, cn, en, placeholder]) => {
             const id = `${fieldPrefix}-${key}`;
             return <SettingRow key={key} label={t(cn, en)} htmlFor={id}>
@@ -167,7 +197,14 @@ export default defineChronaPage(function DeviceAccess() {
               {t('开启 Cloudflare Access', 'Enable Cloudflare Access')}
             </Button>
           </div>
-        </SettingsForm>
+        </SettingsForm> : <Stack row>
+          <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => configure('enable')}>
+            {t('开启 Cloudflare Access', 'Enable Cloudflare Access')}
+          </Button>
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setEditing(true)}>
+            {t('更换设置', 'Replace settings')}
+          </Button>
+        </Stack>}
       </SectionPanel>
       : <SectionPanel title={t('开启访问', 'Enable access')}>
         <Stack row><Button type="button" variant="primary" size="sm" disabled={busy} loading={change.isPending}

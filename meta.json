@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Device Access",
+  "titleZh": "设备访问",
+  "description": "连接设备并管理对设备能力的访问。",
+  "descriptionEn": "Link a device and manage access to its capabilities.",
+  "category": "Connectivity",
+  "categoryZh": "连接",
+  "icon": "laptop"
+}

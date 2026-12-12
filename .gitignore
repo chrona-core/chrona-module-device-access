@@ -1,3 +1,4 @@
 node_modules/
-dist/
-chrona-material.json
+.chrona/
+/dist/*
+!/dist/page.js

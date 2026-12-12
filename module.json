@@ -3,20 +3,30 @@
   "entry": "index.ts",
   "activated": true,
   "keepAlive": true,
-  "uses": ["web.page-set", "web.remote-entry"],
+  "uses": ["web.page-set", "web.remote-entry", "web.cloudflare-entry", "secrets.get"],
+  "secrets": [{
+    "name": "device_access", "label": "Device Access configuration",
+    "fields": [
+      { "name": "mode", "label": "Access mode", "optional": true },
+      { "name": "origin", "label": "Cloudflare HTTPS origin", "optional": true },
+      { "name": "team", "label": "Cloudflare Access team domain", "optional": true },
+      { "name": "audience", "label": "Cloudflare Access application AUD", "optional": true },
+      { "name": "port", "label": "Cloudflare loopback port", "optional": true }
+    ]
+  }],
   "effects": ["network"],
   "tools": [
     {
       "name": "status", "description": "Check the selected Chrona device access mode.",
       "visibility": ["owner"], "agentTool": false, "agentCallable": false, "readOnly": true, "idempotent": true,
       "parameters": {"type":"object","properties":{}},
-      "output": {"type":"object","properties":{"phase":{"type":"string"},"mode":{"type":"string","enum":["funnel","serve","cloudflare"]},"message":{"type":"string"},"link":{"type":"string"},"active":{"type":"boolean"},"retryLogin":{"type":"boolean"}},"required":["phase","message"],"additionalProperties":false}
+      "output": {"type":"object","properties":{"phase":{"type":"string"},"mode":{"type":"string","enum":["funnel","serve","cloudflare"]},"cloudflareConfigured":{"type":"boolean"},"message":{"type":"string"},"link":{"type":"string"},"active":{"type":"boolean"},"retryLogin":{"type":"boolean"}},"required":["phase","message"],"additionalProperties":false}
     },
     {
       "name": "configure", "description": "Select an access mode, connect Tailscale, or enable or disable access.",
       "visibility": ["owner"], "agentTool": false, "agentCallable": false, "idempotent": true,
-      "parameters": {"type":"object","properties":{"action":{"type":"string","enum":["select","login","enable","disable"]},"mode":{"type":"string","enum":["funnel","serve","cloudflare"]},"hostname":{"type":"string"},"team":{"type":"string"},"audience":{"type":"string"},"port":{"type":"integer"}},"required":["action"]},
-      "output": {"type":"object","properties":{"phase":{"type":"string"},"mode":{"type":"string","enum":["funnel","serve","cloudflare"]},"message":{"type":"string"},"link":{"type":"string"},"active":{"type":"boolean"},"retryLogin":{"type":"boolean"}},"required":["phase","message"],"additionalProperties":false}
+      "parameters": {"type":"object","properties":{"action":{"type":"string","enum":["select","login","enable","disable"]}},"required":["action"]},
+      "output": {"type":"object","properties":{"phase":{"type":"string"},"mode":{"type":"string","enum":["funnel","serve","cloudflare"]},"cloudflareConfigured":{"type":"boolean"},"message":{"type":"string"},"link":{"type":"string"},"active":{"type":"boolean"},"retryLogin":{"type":"boolean"}},"required":["phase","message"],"additionalProperties":false}
     }
   ]
 }

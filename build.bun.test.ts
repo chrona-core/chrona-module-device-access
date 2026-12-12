@@ -21,7 +21,7 @@ test('[DEVICE-005] Windows builds verifiable material for the Tailscale CLI host
 
     const page = await readFile(join(fixture, 'dist', 'page.js'));
     const material = await Bun.file(join(fixture, 'chrona-material.json')).json();
-    expect(material.build.target).toBe('windows-x64');
+    expect(material.build).toMatchObject({ target: 'windows-x64', commands: [] });
     expect(material.artifacts).toEqual([{
       path: 'dist/page.js', executable: false, sha256: createHash('sha256').update(page).digest('hex'),
     }]);

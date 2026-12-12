@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test';
 import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { startModule } from 'chrona/testing';
-import { buildProcessHelper } from '../Chrona/packages/process/scripts/build-helper';
 import { availableFunnelPort, createDeviceAccess, findAuthorizationLink, funnelOrigin } from './tailscale';
 
 test('[DEVICE-001] names the Chrona server when Tailscale is missing', async () => {
@@ -115,21 +114,19 @@ test('[DEVICE-002] Serve uses the tailnet listener and Cloudflare waits for its 
 });
 
 test.skipIf(process.platform !== 'darwin' && process.platform !== 'linux')('[DEVICE-002] stops the foreground Tailscale CLI before reporting access off', async () => {
+  const guardian = process.env.CHRONA_PROCESS_HELPER;
+  if (!guardian || !await Bun.file(guardian).exists()) throw new Error('Set CHRONA_PROCESS_HELPER to the native process guardian');
   const root = await mkdtemp(join(import.meta.dir, '.device-access-cli-'));
   const pidFile = join(root, 'pid');
-  const prebuilt = join(import.meta.dir, `../Chrona/packages/process/bin/${process.platform}-${process.arch}/chrona-process-guardian`);
   const variables = {
     CHRONA_MODULE: root,
     CHRONA_DATA: root,
-    CHRONA_PROCESS_HELPER: process.env.CHRONA_PROCESS_HELPER ?? prebuilt,
+    CHRONA_PROCESS_HELPER: guardian,
     PATH: root,
   };
   const previous = Object.fromEntries(Object.keys(variables).map(name => [name, process.env[name]]));
   let app: Awaited<ReturnType<typeof startModule>> | undefined;
   try {
-    if (!await Bun.file(variables.CHRONA_PROCESS_HELPER).exists()) {
-      variables.CHRONA_PROCESS_HELPER = buildProcessHelper(join(root, 'guardian'));
-    }
     await copyFile(join(import.meta.dir, 'module.json'), join(root, 'module.json'));
     await writeFile(join(root, 'tailscale'), `#!${process.execPath}
 import { writeFileSync } from 'node:fs';
@@ -140,7 +137,7 @@ else if (process.argv[2] === 'login') {
 } else process.exit(2);
 `, { mode: 0o700 });
     Object.assign(process.env, variables);
-    app = await startModule(join(import.meta.dir, 'index.ts'));
+    app = await startModule(join(import.meta.dir, 'index.ts'), { stubs: { 'secrets.get': () => ({ value: {} }) } });
     const tool = async (id: string, args: Record<string, unknown> = {}) => {
       const now = new Date().toISOString();
       const reply = await app!.send({ trigger: { kind: 'tool', id, firedAt: now, args }, now, params: {} });

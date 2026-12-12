@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["bun"],
+    "paths": {
+      "chrona": ["./.chrona/chrona/sdk.d.ts"],
+      "chrona/*": ["./.chrona/chrona/*.d.ts"],
+      "@chrona/web-ui": ["./.chrona/web-ui/web-ui.d.ts"],
+      "@chrona/web-ui/build-page": ["./.chrona/web-ui/build-page.d.ts", "./.chrona/web-ui/build-page.js"]
+    }
+  },
+  "include": ["build.ts", "build-helper.ts", "index.ts", "install-release.ts", "tailscale.ts", "src"]
+}
