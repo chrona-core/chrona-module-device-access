@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import {
-  ActionOption, Alert, Button, Input, ItemRow, PageHeader, PageShell, SectionPanel,
+  ActionOption, Alert, Badge, Button, Input, ItemRow, PageHeader, PageShell, SectionPanel,
   SettingRow, SettingsForm, Stack, StatusBanner, defineChronaPage, useConfirmation,
   useLocale, useModuleMutation, useModuleQuery, useToast,
 } from '@chrona/web-ui';
@@ -154,6 +154,7 @@ export default defineChronaPage(function DeviceAccess() {
 
   return <PageShell width="narrow" lang={locale}>
     <PageHeader level={1} title={t('设备访问', 'Device Access')}
+      badge={view && <Badge variant={phase === 'published' ? 'success' : 'neutral'}>{methods.find(([id]) => id === mode)?.[1]}</Badge>}
       description={t('选择从其他设备访问 Chrona 的方式。', 'Choose how to open Chrona on another device.')}
       actions={<Button type="button" variant="outline" size="sm" disabled={change.isPending || status.isFetching}
         loading={status.isFetching} onClick={() => void refetch()}>{t('重新检查', 'Check again')}</Button>} />
@@ -173,7 +174,8 @@ export default defineChronaPage(function DeviceAccess() {
       </a>}
         primaryAction={<Button type="button" size="sm" variant="outline" onClick={() => void copy(link)}>{t('复制链接', 'Copy link')}</Button>} />
     </SectionPanel>}
-    {view && <SectionPanel title={t('访问方式', 'Access method')}>
+    {view && <SectionPanel title={t('访问方式', 'Access method')} count={methods.length}
+      description={active ? t('如需切换方式，请先关闭当前访问。', 'Turn off the current access method before switching.') : undefined}>
       <Stack>{methods.map(([id, label, cn, en]) => <ActionOption key={id}
         label={label} description={t(cn, en)} selected={mode === id} disabled={busy || active}
         onClick={() => { if (mode !== id) void saveAccess(id, 'select'); }} />)}</Stack>

@@ -32,7 +32,7 @@
     {
       "path": "dist/page.js",
       "executable": false,
-      "sha256": "528dbd0e1efdc0735003e1186ce8d230c50b2cfdcd9e400f4f0d4ae481034e53"
+      "sha256": "ddea33fe248c00bf933db643fb39eeac9f44a5461669505fd67e072e5c349cfe"
     },
     {
       "path": "dist/chrona-tsnet-linux-x64",
