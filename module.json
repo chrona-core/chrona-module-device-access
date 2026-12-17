@@ -1,7 +1,8 @@
 {
   "name": "device-access",
   "entry": "index.ts",
-  "activated": true,
+  "register": true,
+  "registrationKeys": { "web.page-set": ["main"] },
   "keepAlive": true,
   "uses": ["web.page-set", "web.remote-entry", "web.cloudflare-entry", "secrets.get"],
   "secrets": [{

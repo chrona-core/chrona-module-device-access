@@ -102,7 +102,7 @@ const device = createDeviceAccess({
   },
 });
 
-on('activated', async () => {
+on('register', async () => {
   const moduleId = chrona.dependencies.web;
   if (!moduleId) throw new Error('Device Access requires the Web application');
   await chrona.call({ moduleId, tool: 'page-set' }, {
