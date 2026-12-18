@@ -1,4 +1,11 @@
 {
+  "manifestVersion": 1,
+  "version": "0.1.0",
+  "requires": {
+    "kernel.lifecycle": "^1.1.0",
+    "web.pages": "^1.0.0",
+    "web.access": "^1.0.0"
+  },
   "name": "device-access",
   "entry": "index.ts",
   "register": true,
